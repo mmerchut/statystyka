@@ -1,0 +1,1526 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Trener Statystyki — zadania krok po kroku</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a33;
+      --panel2:#0f1730;
+      --text:#e9eefc;
+      --muted:#aab6e8;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --good:#34d399;
+      --bad:#fb7185;
+      --warn:#fbbf24;
+      --line:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(167,139,250,.18), transparent 60%),
+                  radial-gradient(1200px 800px at 90% 10%, rgba(125,211,252,.16), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .app{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      min-height:100vh;
+    }
+    .sidebar{
+      border-right:1px solid var(--line);
+      padding:18px;
+      background: linear-gradient(180deg, rgba(18,26,51,.85), rgba(18,26,51,.65));
+      backdrop-filter: blur(8px);
+    }
+    .brand{
+      display:flex; gap:10px; align-items:center;
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+      margin-bottom:14px;
+    }
+    .logo{
+      width:38px;height:38px;border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display:grid; place-items:center;
+      font-weight:800; color:#061024;
+    }
+    .brand h1{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.2px;
+    }
+    .brand .sub{
+      margin:2px 0 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .controls{
+      display:grid; gap:10px;
+      margin-bottom:14px;
+    }
+    .row{display:flex; gap:10px; align-items:center}
+    select, button, input[type="text"], input[type="number"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      outline:none;
+    }
+    button{
+      cursor:pointer;
+      font-weight:700;
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+    }
+    button:hover{ border-color: rgba(125,211,252,.45); }
+    button:active{ transform: translateY(1px); }
+    .btn-primary{
+      background: linear-gradient(135deg, rgba(125,211,252,.18), rgba(167,139,250,.14));
+    }
+    .btn-ghost{ background: rgba(255,255,255,.03); }
+    .tiny{
+      font-size:12px;color:var(--muted);
+      line-height:1.35;
+    }
+    .nav{
+      margin-top:10px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      overflow:hidden;
+      background: rgba(255,255,255,.03);
+    }
+    .nav .navhead{
+      padding:10px 12px;
+      display:flex; justify-content:space-between; align-items:center;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+    .nav .navhead b{font-size:12px}
+    .navlist{
+      max-height: calc(100vh - 360px);
+      overflow:auto;
+    }
+    .navitem{
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      cursor:pointer;
+      transition: background .15s ease;
+      display:grid; gap:4px;
+    }
+    .navitem:hover{ background: rgba(255,255,255,.04); }
+    .navitem.active{ background: rgba(125,211,252,.12); }
+    .navitem .title{font-weight:800;font-size:13px}
+    .navitem .meta{font-size:12px;color:var(--muted)}
+    .tag{
+      display:inline-block;
+      font-size:11px;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--muted);
+      margin-right:6px;
+    }
+
+    .main{
+      padding:18px;
+    }
+    .topbar{
+      display:flex; flex-wrap:wrap; gap:10px;
+      align-items:center; justify-content:space-between;
+      margin-bottom:12px;
+    }
+    .card{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .header{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      display:flex; justify-content:space-between; align-items:flex-start; gap:12px;
+    }
+    .card .header h2{
+      margin:0; font-size:16px;
+    }
+    .card .header .subtitle{
+      margin-top:4px; color:var(--muted); font-size:12px; line-height:1.35;
+    }
+    .badge{
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      font-size:12px; color:var(--muted);
+      white-space:nowrap;
+    }
+    .content{ padding:16px; }
+
+    .problem{
+      line-height:1.55;
+      color: var(--text);
+      font-size:14px;
+      margin-bottom:14px;
+    }
+    .hr{ height:1px; background: rgba(255,255,255,.08); margin:12px 0; }
+
+    .steps{
+      display:grid; gap:12px;
+    }
+    .step{
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      background: rgba(0,0,0,.14);
+      overflow:hidden;
+    }
+    .step .shead{
+      padding:12px 12px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      background: rgba(255,255,255,.03);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .step .shead .left{
+      display:flex; gap:10px; align-items:center;
+    }
+    .pill{
+      font-weight:800;
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      background: rgba(125,211,252,.14);
+      border:1px solid rgba(125,211,252,.25);
+      color: var(--text);
+    }
+    .step .shead .title{
+      font-weight:800;
+      font-size:13px;
+    }
+    .step .sbody{ padding:12px; display:grid; gap:10px; }
+
+    .answerRow{
+      display:grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap:10px;
+      align-items:center;
+    }
+    .answerRow .hintbtn{min-width:120px}
+    .answerRow .checkbtn{min-width:120px}
+    .answerRow .explainbtn{min-width:140px}
+    .feedback{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.45;
+      display:none;
+    }
+    .feedback.good{
+      display:block;
+      border-color: rgba(52,211,153,.35);
+      background: rgba(52,211,153,.10);
+      color: rgba(233,252,244,.92);
+    }
+    .feedback.bad{
+      display:block;
+      border-color: rgba(251,113,133,.35);
+      background: rgba(251,113,133,.10);
+      color: rgba(255,235,238,.92);
+    }
+    .feedback.show{display:block}
+    .explain{
+      border-left:3px solid rgba(167,139,250,.55);
+      padding:10px 12px;
+      border-radius:12px;
+      background: rgba(167,139,250,.08);
+      display:none;
+      font-size:13px;
+      color: rgba(233,238,252,.95);
+      line-height:1.55;
+    }
+    .explain.show{display:block}
+    .formula{
+      font-family: var(--mono);
+      font-size:12.5px;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px dashed rgba(255,255,255,.16);
+      background: rgba(255,255,255,.03);
+      overflow:auto;
+      margin:8px 0;
+      color: rgba(233,238,252,.92);
+    }
+    .kbd{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: rgba(233,238,252,.92);
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 960px){
+      .app{grid-template-columns: 1fr;}
+      .sidebar{border-right:none;border-bottom:1px solid var(--line)}
+      .navlist{max-height: 240px;}
+      .grid2{grid-template-columns: 1fr;}
+      .answerRow{grid-template-columns: 1fr; }
+      .answerRow button{width:100%}
+    }
+    table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.02);
+    }
+    th,td{
+      padding:10px 10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      text-align:left;
+      font-size:13px;
+    }
+    th{color: rgba(233,238,252,.95); background: rgba(255,255,255,.03)}
+    td{color: rgba(233,238,252,.88)}
+    .footerNote{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+    }
+    .progressWrap{
+      display:flex; gap:10px; align-items:center;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      background: rgba(0,0,0,.12);
+    }
+    .bar{
+      flex:1;
+      height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(125,211,252,.85), rgba(167,139,250,.85));
+    }
+    .small{
+      font-size:12px;color:var(--muted)
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Σ</div>
+      <div>
+        <h1>Trener Statystyki</h1>
+        <div class="sub">Zadania krok po kroku • wzory • sprawdzanie</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <select id="difficulty">
+          <option value="easy">Poziom: Łatwy</option>
+          <option value="medium" selected>Poziom: Średni</option>
+          <option value="hard">Poziom: Trudny</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn-primary" id="newVariant">Losuj nowy wariant danych</button>
+      </div>
+      <div class="row">
+        <button class="btn-ghost" id="resetProgress">Wyzeruj postęp</button>
+      </div>
+      <div class="tiny">
+        Wskazówka: wpisy liczbowe możesz podawać z kropką lub przecinkiem (np. <span class="kbd">1.35</span> lub <span class="kbd">1,35</span>).
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="navhead">
+        <b>Zadania</b>
+        <span class="small" id="countInfo">—</span>
+      </div>
+      <div class="navlist" id="navlist"></div>
+    </div>
+
+    <div class="footerNote">
+      Offline-friendly: działa bez internetu. Wzory są w prostym zapisie tekstowym (jak na kartce).
+      Jeśli chcesz LaTeX/MathJax — da się dopiąć, ale to już zależy od tego czy chcesz CDN.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="progressWrap" style="flex:1">
+        <div class="small" id="progressText">Postęp: —</div>
+        <div class="bar" aria-label="postęp">
+          <div id="barFill"></div>
+        </div>
+        <div class="small" id="progressPct">0%</div>
+      </div>
+      <button class="btn-ghost" id="toggleAllExpl">Pokaż/ukryj wszystkie wyjaśnienia</button>
+    </div>
+
+    <section class="card" id="taskCard">
+      <div class="header">
+        <div>
+          <h2 id="taskTitle">—</h2>
+          <div class="subtitle" id="taskMeta">—</div>
+        </div>
+        <div class="badge" id="taskBadge">—</div>
+      </div>
+      <div class="content">
+        <div class="problem" id="taskProblem"></div>
+        <div id="taskExtras"></div>
+        <div class="hr"></div>
+        <div class="steps" id="steps"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ===========================
+   Trener Statystyki — logika
+   =========================== */
+
+const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+const round = (x, d=4) => {
+  const p = Math.pow(10,d);
+  return Math.round((x + Number.EPSILON)*p)/p;
+};
+const fmt = (x, d=4) => {
+  if (typeof x === "string") return x;
+  if (!isFinite(x)) return String(x);
+  const v = round(x,d);
+  // w UI liczby pokazujemy z przecinkiem, ale parser przyjmie oba
+  return v.toString().replace(".", ",");
+};
+const parseNum = (s) => {
+  if (typeof s === "number") return s;
+  if (!s) return NaN;
+  const t = String(s).trim().replace(/\s+/g,"").replace(",",".");
+  return Number(t);
+};
+const approxEqual = (a,b,eps=1e-3) => Math.abs(a-b) <= eps;
+
+function randInt(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+function randChoice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function randFloat(min,max,dec=2){
+  const p = Math.pow(10,dec);
+  return Math.round((min + Math.random()*(max-min))*p)/p;
+}
+
+// LocalStorage keys
+const LS_KEY = "stat_trener_v1";
+let state = {
+  difficulty: "medium",
+  variantSeed: 1,
+  currentTaskId: null,
+  // zaznaczamy zaliczone kroki: { [taskId]: { [stepId]: true } }
+  solved: {}
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const obj = JSON.parse(raw);
+      state = {...state, ...obj};
+    }
+  }catch(e){}
+}
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+function setSolved(taskId, stepId, value=true){
+  if(!state.solved[taskId]) state.solved[taskId] = {};
+  state.solved[taskId][stepId] = value;
+  saveState();
+  renderProgress();
+  renderNav();
+}
+
+/* ===========================
+   Generator danych do zadań
+   =========================== */
+
+// Zadanie 1: opis statystyk (interpretacja)
+function genDescriptive(seed){
+  // bazowo: średnia 200..900, V 10..70, asymetria -0.8..0.8
+  // zależnie od trudności, bardziej "edge cases"
+  const diff = state.difficulty;
+  let mean = randInt(200, 900);
+  let cv = randInt(10, 70);
+  let skew = randFloat(-0.9, 0.9, 2);
+
+  if(diff === "easy"){
+    cv = randInt(10, 40);
+    skew = randFloat(-0.5, 0.5, 2);
+  }
+  if(diff === "hard"){
+    cv = randInt(35, 85);
+    skew = randFloat(-1.2, 1.2, 2);
+  }
+
+  // opisy oczekiwane
+  const variability = (cv < 20) ? "małe" : (cv < 40 ? "umiarkowane" : "duże");
+  const skewType = (skew > 0.05) ? "prawostronna (dodatnia)" : (skew < -0.05 ? "lewostronna (ujemna)" : "bliska symetrii");
+  return { mean, cv, skew, variability, skewType };
+}
+
+// Zadanie 2: tabela przedziałowa — mediana i klasa modalna
+function genGroupedFines(){
+  // 4 klasy jak w przykładzie, ale losujemy liczebności, pilnując sensu
+  const classes = [
+    {a:0.5,b:0.99},
+    {a:1.0,b:1.99},
+    {a:2.0,b:4.99},
+    {a:5.0,b:9.99},
+  ];
+  let n1 = randInt(20, 60);
+  let n2 = randInt(30, 90);
+  let n3 = randInt(15, 50);
+  let n4 = randInt(5, 30);
+
+  if(state.difficulty==="easy"){
+    // wyraźna dominanta i stabilna mediana w 2 klasie
+    n2 = randInt(70, 120);
+    n1 = randInt(20, 55);
+    n3 = randInt(15, 35);
+    n4 = randInt(5, 20);
+  }
+  if(state.difficulty==="hard"){
+    // bardziej wyrównane
+    n1 = randInt(30, 70);
+    n2 = randInt(30, 70);
+    n3 = randInt(25, 60);
+    n4 = randInt(15, 45);
+  }
+
+  const ni = [n1,n2,n3,n4];
+  const N = ni.reduce((a,b)=>a+b,0);
+
+  // mediana w danych grupowanych: klasa, w której kumulacja >= N/2
+  let cum=0, medClassIndex=0, cumPrev=0;
+  for(let i=0;i<ni.length;i++){
+    cumPrev = cum;
+    cum += ni[i];
+    if(cum >= N/2){
+      medClassIndex = i;
+      break;
+    }
+  }
+
+  // klasa modalna: max ni
+  let modalIndex = 0;
+  for(let i=1;i<ni.length;i++){
+    if(ni[i] > ni[modalIndex]) modalIndex = i;
+  }
+
+  // wzór na medianę dla danych przedziałowych (interpolacja liniowa):
+  // Me = L + ((N/2 - F_prev)/f_m)*h
+  const L = classes[medClassIndex].a;
+  const h = classes[medClassIndex].b - classes[medClassIndex].a; // szerokość klasy (tu różna)
+  const Fprev = cumPrev;
+  const f = ni[medClassIndex];
+  const Me = L + ((N/2 - Fprev)/f)*h;
+
+  return { classes, ni, N, medClassIndex, modalIndex, Me, L, h, Fprev, f };
+}
+
+// Zadanie 3: regresja liniowa yhat = a x + b
+function genRegression(){
+  let a = randInt(6, 22);
+  let b = randInt(20, 140);
+  if(state.difficulty==="easy"){
+    a = randInt(8, 18);
+    b = randInt(40, 120);
+  }
+  if(state.difficulty==="hard"){
+    a = randInt(2, 30);
+    b = randInt(-20, 200);
+  }
+  const x = randFloat(0.8, 2.5, 2);
+  const yhat = a*x + b;
+  return {a,b,x,yhat};
+}
+
+// Zadanie 4: indeksy łańcuchowe + średnie tempo + prognoza
+function genChainIndices(){
+  // i2 = 1+g2, itd.
+  const g2 = randInt(10, 60); // % wzrost/spadek
+  const g3 = randInt(5, 35);
+  const g4 = randInt(5, 35);
+  // losowo kierunek dla IV
+  const dir4 = randChoice(["up","down"]);
+  const i2 = 1 + g2/100;
+  const i3 = 1 + g3/100;
+  const i4 = dir4==="down" ? (1 - g4/100) : (1 + g4/100);
+
+  // średnie kwartalne tempo zmian (geometr.) dla 3 przejść:
+  // T = (i2*i3*i4)^(1/3) - 1
+  const T = Math.pow(i2*i3*i4, 1/3) - 1;
+
+  // prognoza IV 2025 z IV 2024 i średniego tempa (4 kwartaly):
+  // X_{t+4} = X_t * (1+T)^4
+  const X4_2024 = randInt(200, 500); // mln
+  const X4_2025 = X4_2024 * Math.pow(1+T, 4);
+
+  return {g2,g3,g4,dir4,i2,i3,i4,T,X4_2024,X4_2025};
+}
+
+// Zadanie 5: przedział ufności dla odsetka + test t dwóch średnich
+function genCIandTTest(){
+  // CI dla proporcji
+  const n = randInt(120, 420);
+  const pTrue = randFloat(0.55, 0.88, 2);
+  const x = clamp(Math.round(n*pTrue), 1, n-1);
+  const conf = randChoice([0.90, 0.95, 0.99]);
+  // wartości krytyczne z N(0,1) "wbudowane" dla typowych poziomów:
+  const zMap = {0.90:1.644854, 0.95:1.959964, 0.99:2.575829};
+  const z = zMap[conf.toFixed(2)];
+
+  const phat = x/n;
+  const se = Math.sqrt(phat*(1-phat)/n);
+  const E = z*se;
+  const ci = {lo: phat - E, hi: phat + E};
+
+  // Test t: dwie średnie, wariancje równe
+  let n1 = randInt(15, 35);
+  let n2 = randInt(15, 40);
+  let x1 = randInt(4200, 5600);
+  let x2 = x1 + randInt(-700, 900);
+  let s1 = randInt(1200, 2600);
+  let s2 = randInt(1200, 2800);
+  const alpha = 0.05;
+
+  if(state.difficulty==="easy"){
+    n1 = randInt(18, 30);
+    n2 = randInt(18, 35);
+    s1 = randInt(1400, 2400);
+    s2 = randInt(1400, 2600);
+  }
+  if(state.difficulty==="hard"){
+    // bardziej "na styk"
+    x2 = x1 + randInt(-350, 350);
+  }
+
+  const df = n1+n2-2;
+  const sp2 = (((n1-1)*s1*s1) + ((n2-1)*s2*s2))/df;
+  const sp = Math.sqrt(sp2);
+  const t = (x1-x2)/(sp*Math.sqrt(1/n1 + 1/n2));
+
+  // krytyczne t dla alfa=0.05 dwustronnie: t_{1-alpha/2, df}
+  // Bez biblioteki: robimy tabelę przybliżeń dla kilku df, a pomiędzy interpolujemy.
+  // To wystarczy do nauki i sprawdzania.
+  const tCrit = approxTCritTwoSided(alpha, df); // ~
+  const reject = Math.abs(t) > tCrit;
+
+  return {
+    ciPart: {n,x,phat,conf,z,se,E,ci},
+    ttestPart: {n1,n2,x1,x2,s1,s2,alpha,df,sp,t,tCrit,reject}
+  };
+}
+
+// prosta tablica t-krytycznych dla alfa=0.05 (dwustronnie) dla wybranych df
+function approxTCritTwoSided(alpha, df){
+  // tylko dla alpha=0.05, ale wystarczy do tego trenera
+  const table = [
+    {df: 10, t: 2.228},
+    {df: 12, t: 2.179},
+    {df: 15, t: 2.131},
+    {df: 18, t: 2.101},
+    {df: 20, t: 2.086},
+    {df: 25, t: 2.060},
+    {df: 30, t: 2.042},
+    {df: 40, t: 2.021},
+    {df: 60, t: 2.000},
+    {df: 120, t: 1.980},
+    {df: 1000, t: 1.960}
+  ];
+  if(df <= table[0].df) return table[0].t;
+  if(df >= table[table.length-1].df) return table[table.length-1].t;
+  // znajdź przedział
+  for(let i=0;i<table.length-1;i++){
+    const a = table[i], b = table[i+1];
+    if(df >= a.df && df <= b.df){
+      const w = (df - a.df)/(b.df - a.df);
+      return a.t + w*(b.t - a.t);
+    }
+  }
+  return 1.96;
+}
+
+/* ===========================
+   Baza zadań (definicje kroków)
+   =========================== */
+
+function buildTasks(){
+  const d1 = genDescriptive(state.variantSeed);
+  const d2 = genGroupedFines();
+  const d3 = genRegression();
+  const d4 = genChainIndices();
+  const d5 = genCIandTTest();
+
+  return [
+    {
+      id: "opis_statystyk",
+      title: "Zadanie 1 — Statystyki opisowe (interpretacja)",
+      difficultyTags: ["łatwy","średni","trudny"],
+      topic: "Statystyka opisowa",
+      points: 6,
+      problem: `
+Zbadano grupę klientów banku ze względu na wysokość otrzymanego kredytu długoterminowego [w tys. zł].
+Obliczono: średnia = <b>${d1.mean}</b>, współczynnik zmienności = <b>${d1.cv}%</b>,
+współczynnik asymetrii Pearsona = <b>${fmt(d1.skew,2)}</b>.
+<br><br>
+Dokonaj opisu statystycznego (zinterpretuj podane wartości). Uwaga: nic nie liczysz — tylko interpretacja.
+      `.trim(),
+      extras: () => "",
+      steps: [
+        {
+          id: "mean",
+          title: "Interpretacja średniej",
+          type: "choice",
+          prompt: "Co oznacza podana średnia?",
+          options: [
+            `Przeciętna wysokość kredytu wynosi ${d1.mean} tys. zł.`,
+            `Najczęstsza wysokość kredytu wynosi ${d1.mean} tys. zł.`,
+            `Połowa klientów ma kredyt większy niż ${d1.mean} tys. zł.`
+          ],
+          correctIndex: 0,
+          hint: "Średnia arytmetyczna to przeciętny poziom zmiennej w badanej grupie.",
+          explain: `
+Średnia (średnia arytmetyczna) opisuje przeciętną wartość zmiennej.
+Tu: przeciętny kredyt długoterminowy w badanej grupie to ${d1.mean} tys. zł.
+          `.trim()
+        },
+        {
+          id: "cv",
+          title: "Interpretacja współczynnika zmienności",
+          type: "choice",
+          prompt: `Jak interpretujesz współczynnik zmienności ${d1.cv}%?`,
+          options: [
+            `Zróżnicowanie jest ${d1.variability}; kwoty kredytów są dość rozproszone względem średniej.`,
+            `To oznacza, że odchylenie standardowe wynosi ${d1.cv} tys. zł.`,
+            `To oznacza, że ${d1.cv}% klientów ma kredyt poniżej średniej.`
+          ],
+          correctIndex: 0,
+          hint: "Współczynnik zmienności mówi o rozproszeniu względem średniej (w %).",
+          explain: `
+Współczynnik zmienności V = (s / x̄)·100%.
+To miara względna: pokazuje, jak duże jest typowe odchylenie (s) w relacji do średniej.
+Wartość ${d1.cv}% sugeruje zróżnicowanie: <b>${d1.variability}</b>.
+Im wyższy V, tym średnia jest mniej „reprezentatywna” dla wszystkich obserwacji.
+          `.trim()
+        },
+        {
+          id: "skew",
+          title: "Interpretacja asymetrii Pearsona",
+          type: "choice",
+          prompt: `Co mówi asymetria Pearsona równa ${fmt(d1.skew,2)}?`,
+          options: [
+            `Rozkład jest ${d1.skewType}.`,
+            `Rozkład na pewno jest normalny.`,
+            `Rozkład jest symetryczny, bo wartość nie jest równa 1.`
+          ],
+          correctIndex: 0,
+          hint: "Znak asymetrii mówi o kierunku: dodatnia → prawostronna, ujemna → lewostronna.",
+          explain: `
+Współczynnik asymetrii Pearsona:
+- dodatni → asymetria prawostronna (pojedyncze większe wartości „ciągną” ogon w prawo),
+- ujemny → asymetria lewostronna,
+- blisko 0 → rozkład zbliżony do symetrycznego.
+
+Tu: ${fmt(d1.skew,2)} ⇒ <b>${d1.skewType}</b>.
+          `.trim()
+        },
+      ]
+    },
+
+    {
+      id: "tabela_mediana_dominanta",
+      title: "Zadanie 2 — Mediana i dominanta w danych przedziałowych",
+      topic: "Szeregi rozdzielcze przedziałowe",
+      points: 6,
+      problem: `
+Tabela przedstawia strukturę firm płacących roczne kary za zanieczyszczenie środowiska.
+a) Oblicz i zinterpretuj medianę.
+b) Wskaż przedział, w którym znajduje się dominanta.
+<br><br>
+xi — wysokość kar [w mln zł], ni — liczba firm.
+      `.trim(),
+      extras: () => {
+        const rows = d2.classes.map((c,i)=>`<tr><td>${fmt(c.a,2)} – ${fmt(c.b,2)}</td><td>${d2.ni[i]}</td></tr>`).join("");
+        return `
+<div class="grid2">
+  <div>
+    <table>
+      <thead><tr><th>Przedział xi (mln zł)</th><th>Liczba firm ni</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><th>Suma N</th><th>${d2.N}</th></tr></tfoot>
+    </table>
+  </div>
+  <div class="tiny">
+    W tym zadaniu uczysz się:
+    <ul>
+      <li>jak znaleźć <b>klasę medianową</b> z kumulacji,</li>
+      <li>jak policzyć medianę z <b>interpolacji liniowej</b>,</li>
+      <li>jak wskazać <b>klasę modalną</b> (dominantę).</li>
+    </ul>
+  </div>
+</div>
+        `.trim();
+      },
+      steps: [
+        {
+          id: "modal_class",
+          title: "Wskaż przedział dominanty",
+          type: "choice",
+          prompt: "Dominanta (moda) leży w przedziale o największej liczebności. Który to przedział?",
+          options: d2.classes.map((c,i)=>`${fmt(c.a,2)} – ${fmt(c.b,2)} (ni = ${d2.ni[i]})`),
+          correctIndex: d2.modalIndex,
+          hint: "Wystarczy porównać wartości ni i wybrać maksymalną.",
+          explain: `
+Dominanta w danych przedziałowych: wskazujemy <b>klasę modalną</b>, czyli przedział o największym ni.
+Tu największe ni ma przedział: <b>${fmt(d2.classes[d2.modalIndex].a,2)} – ${fmt(d2.classes[d2.modalIndex].b,2)}</b>.
+          `.trim()
+        },
+        {
+          id: "median_class",
+          title: "Znajdź klasę medianową z kumulacji",
+          type: "choice",
+          prompt: `Mediana jest w tej klasie, w której kumulacja pierwszy raz przekracza N/2. N/2 = ${fmt(d2.N/2,2)}. Która to klasa?`,
+          options: d2.classes.map((c,i)=>`${fmt(c.a,2)} – ${fmt(c.b,2)}`),
+          correctIndex: d2.medClassIndex,
+          hint: "Zsumuj kolejne ni aż przekroczysz N/2 (kumulacja).",
+          explain: `
+Krok 1: liczysz kumulacje: F1 = n1, F2 = n1+n2, ...
+Klasą medianową jest ta, dla której F >= N/2 po raz pierwszy.
+Tu wypada to w klasie: <b>${fmt(d2.classes[d2.medClassIndex].a,2)} – ${fmt(d2.classes[d2.medClassIndex].b,2)}</b>.
+          `.trim()
+        },
+        {
+          id: "median_value",
+          title: "Policz medianę (interpolacja)",
+          type: "numeric",
+          prompt: `Oblicz medianę Me (w mln zł) ze wzoru dla danych przedziałowych. Podaj wynik z dokładnością do 0,001.`,
+          validator: (val) => {
+            const x = parseNum(val);
+            return approxEqual(x, d2.Me, 5e-3); // tolerancja
+          },
+          hint: "Wstaw do wzoru: Me = L + ((N/2 − F_prev)/f_m) · h",
+          explain: `
+Wzór na medianę w szeregu przedziałowym (interpolacja liniowa):
+<div class="formula">Me = L + ((N/2 − F_prev) / f_m) · h</div>
+
+Gdzie:
+- L — dolna granica klasy medianowej,
+- h — szerokość tej klasy,
+- F_prev — kumulacja <i>przed</i> klasą medianową,
+- f_m — liczebność klasy medianowej.
+
+Dla danych:
+<div class="formula">
+L = ${fmt(d2.L,2)}<br>
+h = ${fmt(d2.h,2)}<br>
+F_prev = ${fmt(d2.Fprev,2)}<br>
+f_m = ${d2.f}<br>
+N/2 = ${fmt(d2.N/2,2)}
+</div>
+
+Wynik:
+<div class="formula">Me ≈ ${fmt(d2.Me,3)} mln zł</div>
+
+Interpretacja: około 50% firm płaci karę nie większą niż Me, a 50% nie mniejszą niż Me (w przybliżeniu, bo dane są pogrupowane).
+          `.trim()
+        }
+      ]
+    },
+
+    {
+      id: "regresja_liniowa",
+      title: "Zadanie 3 — Regresja liniowa: interpretacja i prognoza",
+      topic: "Regresja liniowa",
+      points: 6,
+      problem: `
+W firmie zbadano zależność pomiędzy wydatkami na reklamę X [mln zł]
+a dochodami Y [mln zł]. Związek jest w przybliżeniu liniowy:
+<br><br>
+<b>ŷ = ${d3.a}·x + ${d3.b}</b>
+<br><br>
+a) Zinterpretuj współczynnik kierunkowy a<br>
+b) Wyznacz przewidywaną wartość Y dla x = ${fmt(d3.x,2)} mln zł<br>
+c) Wskaż miary oceny jakości prognozy (dokładności) i interpretację.
+      `.trim(),
+      extras: () => "",
+      steps: [
+        {
+          id: "slope",
+          title: "Interpretacja współczynnika kierunkowego a",
+          type: "choice",
+          prompt: `Co oznacza a = ${d3.a} w modelu ŷ = a·x + b?`,
+          options: [
+            `Gdy wydatki na reklamę wzrosną o 1 mln zł, prognozowane dochody wzrosną średnio o ${d3.a} mln zł (ceteris paribus).`,
+            `Gdy dochody wzrosną o 1 mln zł, wydatki na reklamę wzrosną o ${d3.a} mln zł.`,
+            `To jest poziom dochodów, gdy x = 1 mln zł.`
+          ],
+          correctIndex: 0,
+          hint: "Współczynnik kierunkowy mówi o zmianie ŷ przy wzroście x o 1 jednostkę.",
+          explain: `
+Współczynnik kierunkowy a w regresji liniowej informuje o <b>przyroście prognozowanej wartości</b> Y,
+gdy X rośnie o 1 jednostkę.
+Tu jednostki są w mln zł, więc:
+1 mln zł więcej na reklamę → prognozowane dochody większe o ${d3.a} mln zł (średnio, w modelu).
+          `.trim()
+        },
+        {
+          id: "predict",
+          title: "Oblicz prognozę ŷ dla podanego x",
+          type: "numeric",
+          prompt: `Policz ŷ dla x = ${fmt(d3.x,2)}. Podaj wynik (mln zł) z dokładnością do 0,01.`,
+          validator: (val) => {
+            const u = parseNum(val);
+            return approxEqual(u, d3.yhat, 0.02);
+          },
+          hint: "Podstaw do ŷ = a·x + b.",
+          explain: `
+Podstawiamy do równania regresji:
+<div class="formula">ŷ = a·x + b</div>
+<div class="formula">ŷ = ${d3.a}·${fmt(d3.x,2)} + ${d3.b} = ${fmt(d3.yhat,2)} (mln zł)</div>
+
+To jest <b>wartość przewidywana</b> przez model (nie gwarantowana „rzeczywista”).
+          `.trim()
+        },
+        {
+          id: "accuracy",
+          title: "Jak mierzyć dokładność prognozy?",
+          type: "choice",
+          prompt: "Jakich miar używa się do oceny jakości dopasowania/prognozy w regresji liniowej?",
+          options: [
+            "Np. R² (współczynnik determinacji), błąd standardowy estymacji, analiza reszt (residuals), RMSE/MAE (dla prognoz).",
+            "Tylko mediana i dominanta.",
+            "Wyłącznie współczynnik zmienności V."
+          ],
+          correctIndex: 0,
+          hint: "Myśl: dopasowanie modelu + wielkość błędów (reszt).",
+          explain: `
+Do oceny „na ile prognoza jest dokładna” używa się miar opartych o błędy (reszty) i dopasowanie:
+- <b>R²</b>: jaka część zmienności Y jest wyjaśniona przez X (im bliżej 1, tym lepiej),
+- <b>błąd standardowy estymacji</b> (SE of regression): typowa wielkość odchyłek obserwacji od prostej,
+- <b>analiza reszt</b>: czy błędy są losowe i nie mają wzorca,
+- miary prognoz: <b>RMSE</b>, <b>MAE</b> — średni błąd prognoz w jednostkach Y.
+          `.trim()
+        }
+      ]
+    },
+
+    {
+      id: "indeksy_tempo_prognoza",
+      title: "Zadanie 4 — Indeksy łańcuchowe, średnie tempo zmian i prognoza",
+      topic: "Indeksy i dynamika",
+      points: 7,
+      problem: `
+Liczba pasażerów (UE):
+<ul>
+  <li>w II kwartale wzrosła o <b>${d4.g2}%</b> względem I,</li>
+  <li>w III kwartale wzrosła o <b>${d4.g3}%</b> względem II,</li>
+  <li>w IV kwartale ${d4.dir4==="down" ? "spadła" : "wzrosła"} o <b>${d4.g4}%</b> względem III.</li>
+</ul>
+a) Zapisz indeksy łańcuchowe zmian<br>
+b) Oblicz i zinterpretuj średnie kwartalne tempo zmian<br>
+c) Przyjmij: w IV kw. 2024 było <b>${d4.X4_2024} mln</b> pasażerów. Wyznacz prognozę na IV kw. 2025 r.
+      `.trim(),
+      extras: () => `
+<table>
+  <thead><tr><th>t</th><th>i<sub>t/t-1</sub></th></tr></thead>
+  <tbody>
+    <tr><td>I kw. 2024</td><td>—</td></tr>
+    <tr><td>II kw. 2024</td><td>${fmt(d4.i2,2)}</td></tr>
+    <tr><td>III kw. 2024</td><td>${fmt(d4.i3,2)}</td></tr>
+    <tr><td>IV kw. 2024</td><td>${fmt(d4.i4,2)}</td></tr>
+  </tbody>
+</table>
+      `.trim(),
+      steps: [
+        {
+          id: "indices",
+          title: "Zapisz indeksy łańcuchowe",
+          type: "choice",
+          prompt: "Który zestaw indeksów łańcuchowych jest poprawny?",
+          options: [
+            `i₂ = 1 + ${d4.g2}/100 = ${fmt(d4.i2,2)}, i₃ = 1 + ${d4.g3}/100 = ${fmt(d4.i3,2)}, i₄ = ${d4.dir4==="down" ? "1 −" : "1 +"} ${d4.g4}/100 = ${fmt(d4.i4,2)}`,
+            `i₂ = ${d4.g2}, i₃ = ${d4.g3}, i₄ = ${d4.g4}`,
+            `i₂ = ${fmt(d4.i2,2)}, i₃ = ${fmt(d4.i2,2)}, i₄ = ${fmt(d4.i2,2)}`
+          ],
+          correctIndex: 0,
+          hint: "Indeks łańcuchowy to mnożnik (np. +35% → 1,35).",
+          explain: `
+Indeks łańcuchowy i_{t/t−1}:
+- wzrost o g% → i = 1 + g/100,
+- spadek o g% → i = 1 − g/100.
+
+Tu:
+<div class="formula">
+i₂ = ${fmt(d4.i2,2)}<br>
+i₃ = ${fmt(d4.i3,2)}<br>
+i₄ = ${fmt(d4.i4,2)}
+</div>
+          `.trim()
+        },
+        {
+          id: "avgtempo",
+          title: "Średnie kwartalne tempo zmian",
+          type: "numeric",
+          prompt: "Oblicz średnie kwartalne tempo zmian T (w %) na podstawie indeksów łańcuchowych. Podaj wynik w % (np. 3,21).",
+          validator: (val) => {
+            const u = parseNum(val);
+            const expectedPct = 100*d4.T;
+            return approxEqual(u, expectedPct, 0.08);
+          },
+          hint: "Tempo średnie (geometr.): T = (i₂·i₃·i₄)^(1/3) − 1",
+          explain: `
+Średnie kwartalne tempo zmian (średnia geometryczna mnożników):
+<div class="formula">T = (i₂ · i₃ · i₄)^(1/3) − 1</div>
+
+Podstawienie:
+<div class="formula">
+T = (${fmt(d4.i2,2)} · ${fmt(d4.i3,2)} · ${fmt(d4.i4,2)})^(1/3) − 1
+= ${fmt(d4.T,4)}
+</div>
+
+W procentach:
+<div class="formula">T ≈ ${fmt(100*d4.T,2)}%</div>
+
+Interpretacja: przeciętnie w każdym kwartale liczba pasażerów zmieniała się o ok. ${fmt(100*d4.T,2)}% (w ujęciu łańcuchowym, uśrednionym geometrycznie).
+          `.trim()
+        },
+        {
+          id: "forecast",
+          title: "Prognoza IV kw. 2025",
+          type: "numeric",
+          prompt: `Prognozuj X(IV 2025) zakładając stałe średnie tempo kwartalne. Start: X(IV 2024) = ${d4.X4_2024} mln. Podaj wynik w mln (dokł. do 0,1).`,
+          validator: (val) => {
+            const u = parseNum(val);
+            return approxEqual(u, d4.X4_2025, 0.6);
+          },
+          hint: "Z IV 2024 do IV 2025 są 4 kwartały: X_{t+4} = X_t · (1+T)^4",
+          explain: `
+Jeżeli średnie tempo kwartalne T utrzymuje się, to po 4 kwartałach:
+<div class="formula">X(IV 2025) = X(IV 2024) · (1+T)^4</div>
+
+Podstawiamy:
+<div class="formula">
+X(IV 2025) = ${d4.X4_2024} · (1+${fmt(d4.T,4)})^4
+≈ ${fmt(d4.X4_2025,1)} mln
+</div>
+
+To prognoza trendowa (oparta o średnie tempo), a nie pewnik.
+          `.trim()
+        }
+      ]
+    },
+
+    {
+      id: "przedzial_ufnosci_i_test_t",
+      title: "Zadanie 5/6 — Przedział ufności frakcji + test t (wariancje równe)",
+      topic: "Wnioskowanie statystyczne",
+      points: 14,
+      problem: `
+Część A (przedział ufności):
+Losowo wybrano grupę <b>${d5.ciPart.n}</b> osób. <b>${d5.ciPart.x}</b> odpowiedziało „TAK”.
+Na poziomie ufności <b>${fmt(d5.ciPart.conf,2)}</b> oszacuj przedziałowo odsetek w populacji.
+<br><br>
+Część B (test istotności różnicy średnich):
+Dla próby 1: n₁=${d5.ttestPart.n1}, x̄₁=${d5.ttestPart.x1} zł, s₁=${d5.ttestPart.s1} zł.
+Dla próby 2: n₂=${d5.ttestPart.n2}, x̄₂=${d5.ttestPart.x2} zł, s₂=${d5.ttestPart.s2} zł.
+Poziom istotności α = ${fmt(d5.ttestPart.alpha,2)}. Założenia: normalność + wariancje równe.
+Sprawdź, czy średnie istotnie się różnią (test dwustronny).
+      `.trim(),
+      extras: () => "",
+      steps: [
+        {
+          id: "phat",
+          title: "A1: Frakcja w próbie (p-hat)",
+          type: "numeric",
+          prompt: "Policz frakcję p̂ = x/n. Podaj wynik jako liczba (np. 0,781).",
+          validator: (val) => {
+            const u = parseNum(val);
+            return approxEqual(u, d5.ciPart.phat, 2e-3);
+          },
+          hint: "p̂ = x/n",
+          explain: `
+Frakcja w próbie:
+<div class="formula">p̂ = x / n = ${d5.ciPart.x} / ${d5.ciPart.n} = ${fmt(d5.ciPart.phat,4)}</div>
+Interpretacja: w próbie odsetek „TAK” wynosi ok. ${fmt(100*d5.ciPart.phat,2)}%.
+          `.trim()
+        },
+        {
+          id: "zcrit",
+          title: "A2: Wartość krytyczna z",
+          type: "choice",
+          prompt: `Dla poziomu ufności ${fmt(d5.ciPart.conf,2)} jaka jest wartość krytyczna z_{1-α/2}?`,
+          options: [
+            `z ≈ ${fmt(d5.ciPart.z,3)}`,
+            `z ≈ 1,000`,
+            `z ≈ 3,500`
+          ],
+          correctIndex: 0,
+          hint: "Typowe: 0,90 → 1,645; 0,95 → 1,96; 0,99 → 2,576.",
+          explain: `
+Dla typowych poziomów ufności używa się wartości z z rozkładu N(0,1):
+- 0,90 → 1,645
+- 0,95 → 1,960
+- 0,99 → 2,576
+
+Tu: z ≈ ${fmt(d5.ciPart.z,3)}.
+          `.trim()
+        },
+        {
+          id: "ci",
+          title: "A3: Przedział ufności dla odsetka",
+          type: "numericRange",
+          prompt: "Podaj przedział [L; U] dla p. Wpisz L i U (np. 0,71 oraz 0,84).",
+          validator: (valObj) => {
+            const L = parseNum(valObj?.lo);
+            const U = parseNum(valObj?.hi);
+            return approxEqual(L, d5.ciPart.ci.lo, 8e-3) && approxEqual(U, d5.ciPart.ci.hi, 8e-3);
+          },
+          hint: "CI: p̂ ± z · sqrt(p̂(1−p̂)/n)",
+          explain: `
+Przedział ufności (Wald) dla proporcji:
+<div class="formula">
+p̂ ± z · sqrt( p̂(1−p̂) / n )
+</div>
+
+Najpierw błąd standardowy:
+<div class="formula">
+SE = sqrt( p̂(1−p̂)/n )
+= sqrt( ${fmt(d5.ciPart.phat,4)}·(1−${fmt(d5.ciPart.phat,4)}) / ${d5.ciPart.n} )
+≈ ${fmt(d5.ciPart.se,5)}
+</div>
+
+Margines:
+<div class="formula">E = z·SE ≈ ${fmt(d5.ciPart.z,3)} · ${fmt(d5.ciPart.se,5)} ≈ ${fmt(d5.ciPart.E,5)}</div>
+
+Przedział:
+<div class="formula">
+[${fmt(d5.ciPart.ci.lo,4)}; ${fmt(d5.ciPart.ci.hi,4)}]
+</div>
+
+Odpowiedź (po ludzku): z ufnością ${fmt(d5.ciPart.conf,2)} szacujemy, że odsetek zadowolonych w populacji wynosi od ${fmt(100*d5.ciPart.ci.lo,2)}% do ${fmt(100*d5.ciPart.ci.hi,2)}%.
+          `.trim()
+        },
+
+        {
+          id: "hypotheses",
+          title: "B1: Hipotezy testu (dwustronnie)",
+          type: "choice",
+          prompt: "Jak zapiszesz hipotezy dla testu różnicy średnich (dwustronnie)?",
+          options: [
+            "H0: μ1 = μ2  vs  H1: μ1 ≠ μ2",
+            "H0: μ1 ≠ μ2  vs  H1: μ1 = μ2",
+            "H0: p1 = p2  vs  H1: p1 ≠ p2"
+          ],
+          correctIndex: 0,
+          hint: "Tu testujesz średnie μ1 i μ2, a pytanie brzmi czy się różnią → dwustronnie.",
+          explain: `
+Ponieważ pytasz „czy ceny się różnią”, to test jest dwustronny:
+<div class="formula">H0: μ1 = μ2</div>
+<div class="formula">H1: μ1 ≠ μ2</div>
+          `.trim()
+        },
+        {
+          id: "tstat",
+          title: "B2: Statystyka testowa t (wariancje równe)",
+          type: "numeric",
+          prompt: "Policz statystykę t. Podaj wynik z dokładnością do 0,01.",
+          validator: (val) => {
+            const u = parseNum(val);
+            return approxEqual(u, d5.ttestPart.t, 0.03);
+          },
+          hint: "t = (x̄1 − x̄2) / (s_p * sqrt(1/n1 + 1/n2)), gdzie s_p^2 = ((n1−1)s1^2 + (n2−1)s2^2)/(n1+n2−2)",
+          explain: `
+Wariancje równe ⇒ używamy wariancji połączonej:
+<div class="formula">
+s_p^2 = [ (n1−1)s1^2 + (n2−1)s2^2 ] / (n1+n2−2)
+</div>
+Potem:
+<div class="formula">
+t = (x̄1 − x̄2) / ( s_p · sqrt(1/n1 + 1/n2) )
+</div>
+
+Dane:
+<div class="formula">
+n1=${d5.ttestPart.n1}, x̄1=${d5.ttestPart.x1}, s1=${d5.ttestPart.s1}<br>
+n2=${d5.ttestPart.n2}, x̄2=${d5.ttestPart.x2}, s2=${d5.ttestPart.s2}<br>
+df = n1+n2−2 = ${d5.ttestPart.df}
+</div>
+
+Wynik:
+<div class="formula">
+s_p ≈ ${fmt(d5.ttestPart.sp,2)}<br>
+t ≈ ${fmt(d5.ttestPart.t,3)}
+</div>
+          `.trim()
+        },
+        {
+          id: "critical",
+          title: "B3: Wartość krytyczna i obszar krytyczny",
+          type: "choice",
+          prompt: "Dla α=0,05 (dwustronnie) i df = n1+n2−2, wybierz poprawny zapis obszaru krytycznego.",
+          options: [
+            `Odrzucamy H0, gdy |t| > t*; tu t* ≈ ${fmt(d5.ttestPart.tCrit,3)}.`,
+            "Odrzucamy H0, gdy t > 0.",
+            "Odrzucamy H0, gdy p̂ > 0,5."
+          ],
+          correctIndex: 0,
+          hint: "Dwustronnie: krytyczny jest moduł statystyki.",
+          explain: `
+Dla testu dwustronnego:
+<div class="formula">OK = { t : |t| > t_{1−α/2, df} }</div>
+
+Tu df = ${d5.ttestPart.df}, a przybliżona wartość krytyczna:
+<div class="formula">t* ≈ ${fmt(d5.ttestPart.tCrit,3)}</div>
+          `.trim()
+        },
+        {
+          id: "decision",
+          title: "B4: Decyzja i odpowiedź",
+          type: "choice",
+          prompt: "Na podstawie t i t* wybierz wniosek.",
+          options: [
+            d5.ttestPart.reject
+              ? "Odrzucamy H0. Różnica średnich jest istotna statystycznie (α=0,05)."
+              : "Brak podstaw do odrzucenia H0. Nie ma dowodów na istotną różnicę średnich (α=0,05).",
+            d5.ttestPart.reject
+              ? "Brak podstaw do odrzucenia H0."
+              : "Odrzucamy H0."
+          ],
+          correctIndex: 0,
+          hint: "Porównaj |t| z t*.",
+          explain: `
+Porównanie:
+<div class="formula">|t| = ${fmt(Math.abs(d5.ttestPart.t),3)} vs t* = ${fmt(d5.ttestPart.tCrit,3)}</div>
+
+Wniosek:
+<div class="formula">${d5.ttestPart.reject ? "Odrzucamy H0" : "Nie odrzucamy H0"} na poziomie α = 0,05.</div>
+
+Pełna odpowiedź:
+- Jeśli odrzucamy H0: mamy dowód, że średnie ceny różnią się istotnie.
+- Jeśli nie odrzucamy H0: nie mamy wystarczających podstaw, by twierdzić, że średnie są różne (to nie znaczy, że są na pewno równe).
+          `.trim()
+        }
+      ]
+    }
+  ];
+}
+
+/* ===========================
+   Render UI
+   =========================== */
+
+let tasks = [];
+let showAllExpl = false;
+
+function renderNav(){
+  const nav = document.getElementById("navlist");
+  nav.innerHTML = "";
+  document.getElementById("countInfo").textContent = `${tasks.length} zadań`;
+
+  for(const t of tasks){
+    const solvedCount = countSolvedSteps(t.id);
+    const total = t.steps.length;
+    const item = document.createElement("div");
+    item.className = "navitem" + (state.currentTaskId===t.id ? " active":"");
+    item.onclick = ()=>selectTask(t.id);
+    item.innerHTML = `
+      <div class="title">${t.title}</div>
+      <div class="meta">
+        <span class="tag">${t.topic}</span>
+        <span class="tag">${solvedCount}/${total} kroków</span>
+        <span class="tag">${t.points} pkt</span>
+      </div>
+    `;
+    nav.appendChild(item);
+  }
+}
+
+function renderTask(){
+  const task = tasks.find(x=>x.id===state.currentTaskId) || tasks[0];
+  if(!task) return;
+  state.currentTaskId = task.id;
+  saveState();
+
+  document.getElementById("taskTitle").innerHTML = task.title;
+  document.getElementById("taskMeta").innerHTML = `Temat: <b>${task.topic}</b> • Punkty: <b>${task.points}</b> • Poziom: <b>${difficultyLabel(state.difficulty)}</b>`;
+  document.getElementById("taskBadge").textContent = `${countSolvedSteps(task.id)}/${task.steps.length} kroków zaliczonych`;
+  document.getElementById("taskProblem").innerHTML = task.problem;
+  document.getElementById("taskExtras").innerHTML = (task.extras ? task.extras() : "");
+
+  const stepsEl = document.getElementById("steps");
+  stepsEl.innerHTML = "";
+  task.steps.forEach((s, idx)=>{
+    stepsEl.appendChild(renderStep(task, s, idx));
+  });
+}
+
+function difficultyLabel(d){
+  if(d==="easy") return "Łatwy";
+  if(d==="medium") return "Średni";
+  return "Trudny";
+}
+
+function countSolvedSteps(taskId){
+  const obj = state.solved[taskId] || {};
+  return Object.values(obj).filter(Boolean).length;
+}
+
+function renderProgress(){
+  const totalSteps = tasks.reduce((acc,t)=>acc + t.steps.length, 0);
+  const solvedSteps = tasks.reduce((acc,t)=>acc + countSolvedSteps(t.id), 0);
+  const pct = totalSteps ? Math.round((solvedSteps/totalSteps)*100) : 0;
+  document.getElementById("progressText").textContent = `Postęp: ${solvedSteps}/${totalSteps} kroków`;
+  document.getElementById("progressPct").textContent = `${pct}%`;
+  document.getElementById("barFill").style.width = `${pct}%`;
+  // aktualizuj badge też
+  const current = tasks.find(t=>t.id===state.currentTaskId);
+  if(current){
+    document.getElementById("taskBadge").textContent = `${countSolvedSteps(current.id)}/${current.steps.length} kroków zaliczonych`;
+  }
+}
+
+function renderStep(task, step, idx){
+  const wrap = document.createElement("div");
+  wrap.className = "step";
+  const solved = !!(state.solved[task.id]?.[step.id]);
+
+  const head = document.createElement("div");
+  head.className = "shead";
+  head.innerHTML = `
+    <div class="left">
+      <span class="pill">Krok ${idx+1}</span>
+      <div class="title">${step.title}</div>
+    </div>
+    <div class="small">${solved ? "✅ zaliczony" : "—"}</div>
+  `;
+
+  const body = document.createElement("div");
+  body.className = "sbody";
+
+  const prompt = document.createElement("div");
+  prompt.innerHTML = `<div class="tiny" style="color:rgba(233,238,252,.88);font-size:13px">${step.prompt}</div>`;
+  body.appendChild(prompt);
+
+  const inputRow = document.createElement("div");
+  inputRow.className = "answerRow";
+
+  // Input element zależnie od typu
+  const inputEl = buildInput(step);
+  inputRow.appendChild(inputEl);
+
+  const hintBtn = document.createElement("button");
+  hintBtn.className = "btn-ghost hintbtn";
+  hintBtn.textContent = "Podpowiedź";
+  inputRow.appendChild(hintBtn);
+
+  const checkBtn = document.createElement("button");
+  checkBtn.className = "btn-primary checkbtn";
+  checkBtn.textContent = "Sprawdź";
+  inputRow.appendChild(checkBtn);
+
+  const explainBtn = document.createElement("button");
+  explainBtn.className = "btn-ghost explainbtn";
+  explainBtn.textContent = "Wyjaśnienie";
+  inputRow.appendChild(explainBtn);
+
+  body.appendChild(inputRow);
+
+  const feedback = document.createElement("div");
+  feedback.className = "feedback";
+  body.appendChild(feedback);
+
+  const explain = document.createElement("div");
+  explain.className = "explain" + (showAllExpl ? " show":"");
+  explain.innerHTML = step.explain || "";
+  body.appendChild(explain);
+
+  // actions
+  hintBtn.onclick = ()=>{
+    feedback.className = "feedback show";
+    feedback.innerHTML = `💡 ${step.hint || "Brak podpowiedzi."}`;
+  };
+
+  explainBtn.onclick = ()=>{
+    explain.classList.toggle("show");
+  };
+
+  checkBtn.onclick = ()=>{
+    const ok = checkStep(step, inputEl);
+    if(ok){
+      feedback.className = "feedback good";
+      feedback.innerHTML = "✅ Poprawnie. Świetnie — idź dalej.";
+      setSolved(task.id, step.id, true);
+    }else{
+      feedback.className = "feedback bad";
+      feedback.innerHTML = "❌ Nie do końca. Skorzystaj z podpowiedzi lub przejrzyj wyjaśnienie i spróbuj ponownie.";
+      setSolved(task.id, step.id, false);
+    }
+  };
+
+  // auto-show explanation if already solved and global showAllExpl
+  if(solved && showAllExpl) explain.classList.add("show");
+
+  wrap.appendChild(head);
+  wrap.appendChild(body);
+  return wrap;
+}
+
+function buildInput(step){
+  const container = document.createElement("div");
+
+  if(step.type === "choice"){
+    const sel = document.createElement("select");
+    sel.innerHTML = `<option value="" selected>— wybierz odpowiedź —</option>` + step.options.map((o,i)=>`<option value="${i}">${o}</option>`).join("");
+    container.appendChild(sel);
+    container._valueGetter = ()=>sel.value;
+    return container;
+  }
+
+  if(step.type === "numeric"){
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.placeholder = "Wpisz wynik…";
+    container.appendChild(inp);
+    container._valueGetter = ()=>inp.value;
+    return container;
+  }
+
+  if(step.type === "numericRange"){
+    const grid = document.createElement("div");
+    grid.style.display="grid";
+    grid.style.gridTemplateColumns="1fr 1fr";
+    grid.style.gap="10px";
+
+    const lo = document.createElement("input");
+    lo.type="text"; lo.placeholder="L (dolna granica)";
+    const hi = document.createElement("input");
+    hi.type="text"; hi.placeholder="U (górna granica)";
+    grid.appendChild(lo); grid.appendChild(hi);
+    container.appendChild(grid);
+
+    container._valueGetter = ()=>({lo: lo.value, hi: hi.value});
+    return container;
+  }
+
+  // fallback
+  const inp = document.createElement("input");
+  inp.type = "text";
+  container.appendChild(inp);
+  container._valueGetter = ()=>inp.value;
+  return container;
+}
+
+function checkStep(step, inputContainer){
+  const val = inputContainer._valueGetter ? inputContainer._valueGetter() : null;
+
+  if(step.type === "choice"){
+    const chosen = Number(val);
+    return Number.isInteger(chosen) && chosen === step.correctIndex;
+  }
+  if(step.type === "numeric"){
+    return step.validator ? step.validator(val) : false;
+  }
+  if(step.type === "numericRange"){
+    return step.validator ? step.validator(val) : false;
+  }
+  return false;
+}
+
+function selectTask(taskId){
+  state.currentTaskId = taskId;
+  saveState();
+  renderNav();
+  renderTask();
+  renderProgress();
+}
+
+/* ===========================
+   Sterowanie aplikacją
+   =========================== */
+
+function rebuildAll(){
+  tasks = buildTasks();
+  if(!state.currentTaskId) state.currentTaskId = tasks[0]?.id || null;
+  renderNav();
+  renderTask();
+  renderProgress();
+}
+
+document.getElementById("newVariant").addEventListener("click", ()=>{
+  state.variantSeed += 1;
+  saveState();
+  rebuildAll();
+});
+
+document.getElementById("difficulty").addEventListener("change", (e)=>{
+  state.difficulty = e.target.value;
+  saveState();
+  rebuildAll();
+});
+
+document.getElementById("resetProgress").addEventListener("click", ()=>{
+  state.solved = {};
+  saveState();
+  renderNav();
+  renderTask();
+  renderProgress();
+});
+
+document.getElementById("toggleAllExpl").addEventListener("click", ()=>{
+  showAllExpl = !showAllExpl;
+  renderTask();
+});
+
+(function init(){
+  loadState();
+  document.getElementById("difficulty").value = state.difficulty;
+  rebuildAll();
+})();
+</script>
+</body>
+</html>
